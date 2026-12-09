@@ -1,0 +1,417 @@
+/* 自定义按钮样式 */
+.btn-primary {
+    @apply px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+}
+
+.btn-secondary {
+    @apply px-6 py-2.5 bg-gray-600 text-white font-semibold rounded-lg shadow-md hover:bg-gray-700 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2;
+}
+
+/* 上传区域样式 - 已移至内联样式 */
+
+/* 统计卡片样式 */
+.stat-card {
+    @apply rounded-xl shadow-lg p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl;
+}
+
+/* 标签按钮样式 */
+.tab-btn {
+    @apply px-6 py-3 font-semibold rounded-lg transition-all duration-300 text-gray-600 hover:bg-gray-100;
+}
+
+.tab-btn.active {
+    @apply bg-blue-600 text-white shadow-md;
+}
+
+/* 标签内容样式 */
+.tab-content {
+    @apply transition-all duration-300;
+}
+
+.tab-content.hidden {
+    @apply opacity-0 pointer-events-none;
+}
+
+.tab-content.active {
+    @apply opacity-100;
+}
+
+/* 表格样式 */
+.data-table {
+    @apply w-full border-collapse;
+}
+
+.data-table thead {
+    @apply bg-gradient-to-r from-blue-600 to-cyan-600 text-white;
+}
+
+.data-table th {
+    @apply px-6 py-4 text-left text-sm font-bold uppercase tracking-wider;
+}
+
+.data-table tbody tr {
+    @apply border-b border-gray-200 hover:bg-blue-50 transition-colors duration-200;
+}
+
+.data-table tbody tr:nth-child(even) {
+    @apply bg-gray-50;
+}
+
+.data-table td {
+    @apply px-6 py-4 text-sm text-gray-700;
+}
+
+/* 图表容器样式 */
+.chart-container {
+    @apply w-full;
+    height: 420px;
+}
+
+/* 选项很多时图表会加高，外层限高并可滚动 */
+.chart-scroll {
+    max-height: 640px;
+    overflow-y: auto;
+}
+
+/* 题目下方的各分组平均分 */
+.avg-compare {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #374151;
+}
+
+.avg-compare-label {
+    font-weight: 600;
+    color: #475569;
+    margin-right: 4px;
+}
+
+.avg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+
+.avg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.avg-value {
+    font-weight: 700;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 分页样式 */
+.pagination-btn {
+    @apply px-4 py-2 mx-1 rounded-lg font-semibold transition-all duration-300;
+}
+
+.pagination-btn.active {
+    @apply bg-blue-600 text-white shadow-md;
+}
+
+.pagination-btn:not(.active) {
+    @apply bg-white text-gray-700 border border-gray-300 hover:bg-gray-100;
+}
+
+.pagination-btn:disabled {
+    @apply opacity-50 cursor-not-allowed;
+}
+
+/* 统计信息卡片 */
+.stat-item {
+    @apply bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg p-4 border-l-4 transition-all duration-300 hover:shadow-md;
+}
+
+.stat-item.blue {
+    @apply border-blue-500;
+}
+
+.stat-item.green {
+    @apply border-green-500;
+}
+
+.stat-item.sky {
+    @apply border-sky-500;
+}
+
+.stat-item.indigo {
+    @apply border-indigo-500;
+}
+
+.stat-item.teal {
+    @apply border-teal-500;
+}
+
+/* 数值统计卡片 */
+.numeric-stat-card {
+    @apply bg-white rounded-lg p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300;
+}
+
+.numeric-stat-card h4 {
+    @apply text-lg font-bold text-gray-800 mb-3 flex items-center;
+}
+
+.numeric-stat-card .stat-grid {
+    @apply grid grid-cols-2 gap-3;
+}
+
+.numeric-stat-card .stat-value {
+    @apply text-sm;
+}
+
+.numeric-stat-card .stat-label {
+    @apply text-gray-600 font-medium;
+}
+
+.numeric-stat-card .stat-number {
+    @apply text-blue-600 font-bold text-lg;
+}
+
+/* 搜索框样式 */
+#searchInput {
+    @apply transition-all duration-300;
+}
+
+#searchInput:focus {
+    @apply shadow-lg;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.slide-in {
+    animation: slideIn 0.5s ease-out;
+}
+
+/* 加载动画 */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .stat-card {
+        @apply p-4;
+    }
+    
+    .data-table th,
+    .data-table td {
+        @apply px-3 py-2 text-xs;
+    }
+    
+    .chart-container {
+        height: 380px;
+    }
+    
+    .tab-btn {
+        @apply px-4 py-2 text-sm;
+    }
+}
+
+/* 列选择选项卡样式 */
+.column-tab-btn {
+    @apply px-4 py-2 font-semibold rounded-lg transition-all duration-300 text-gray-700 bg-gray-100 hover:bg-gray-200 border-2 border-transparent;
+}
+
+.column-tab-btn.active {
+    @apply bg-blue-600 text-white shadow-md border-blue-700 transform scale-105;
+}
+
+.column-tab-btn:hover {
+    @apply transform scale-105;
+}
+
+/* 图表类型选择选项卡样式 */
+.chart-type-btn {
+    @apply px-5 py-3 font-semibold rounded-lg transition-all duration-300 text-gray-700 bg-gradient-to-r from-gray-50 to-gray-100 hover:from-blue-50 hover:to-sky-100 border-2 border-gray-300 hover:border-blue-400;
+}
+
+.chart-type-btn.active {
+    @apply bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg border-blue-700 transform scale-105;
+}
+
+.chart-type-btn:hover {
+    @apply transform scale-105 shadow-md;
+}
+
+.chart-type-btn i {
+    @apply text-lg;
+}
+
+/* 单个图表类型选择按钮样式 */
+.chart-type-individual {
+    @apply text-gray-600 bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-300 hover:from-indigo-50 hover:to-blue-50 hover:border-indigo-400 hover:text-indigo-700;
+}
+
+.chart-type-individual.active {
+    @apply bg-gradient-to-r from-indigo-600 to-blue-600 text-white border-indigo-700 shadow-md;
+}
+
+.chart-type-individual:hover {
+    @apply transform scale-105;
+}
+
+.chart-type-individual i {
+    @apply text-xs;
+}
+
+/* 图表类型下拉菜单样式 */
+.chart-type-select {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.chart-type-select:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    transform: translateY(-1px);
+}
+
+.chart-type-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1), 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+/* 下拉菜单选项样式 */
+.chart-type-select option {
+    background: white;
+    color: #374151;
+    font-weight: 500;
+    padding: 8px 12px;
+}
+
+/* 下拉箭头样式增强 */
+.chart-type-select-wrapper {
+    position: relative;
+}
+
+.chart-type-select-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #6b7280;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+.chart-type-select-wrapper:hover::after {
+    border-top-color: #3b82f6;
+}
+
+/* 图表类型标签美化 */
+.chart-type-label {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.chart-type-label:hover {
+    background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%);
+    transform: scale(1.05);
+}
+
+/* 分类标签页样式 */
+.category-tab-btn {
+    @apply px-5 py-3 font-semibold rounded-t-lg transition-all duration-300 text-gray-600 bg-gradient-to-b from-gray-100 to-gray-50 border-2 border-b-0 border-gray-300 hover:from-blue-50 hover:to-sky-50 hover:border-blue-300 hover:text-blue-700;
+}
+
+.category-tab-btn.active {
+    @apply bg-gradient-to-b from-blue-500 to-blue-600 text-white border-blue-600 shadow-lg transform scale-105 relative;
+    border-bottom: 2px solid white;
+    margin-bottom: -2px;
+}
+
+.category-tab-btn:hover {
+    @apply transform scale-105;
+}
+
+.category-tab-btn i {
+    @apply transition-transform duration-300;
+}
+
+.category-tab-btn.active i {
+    @apply transform rotate-12;
+}
+
+/* 分类内容容器样式 */
+.category-content-container {
+    @apply bg-gradient-to-r from-blue-50 via-sky-50 to-cyan-50 rounded-lg rounded-tl-none p-4 border-2 border-blue-200 shadow-inner;
+}
+
+.category-content {
+    @apply transition-all duration-300;
+}
+
+.category-content.hidden {
+    @apply opacity-0 h-0 overflow-hidden;
+}
+
+.category-content.active {
+    @apply opacity-100 h-auto;
+}

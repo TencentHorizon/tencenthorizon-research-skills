@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调研数据可视化分析平台</title>
+    <script src="../vendor/tailwind.min.js"></script>
+    <script src="../vendor/xlsx.full.min.js"></script>
+    <script src="../vendor/echarts.min.js"></script>
+    <link rel="stylesheet" href="../vendor/fontawesome-all.min.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-sky-50 to-cyan-50 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white shadow-lg border-b-4 border-blue-500">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <span class="text-blue-600 font-bold">调研</span>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">调研数据分析看板</h1>
+                        <p class="text-sm text-gray-500">智能数据解析与可视化分析</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="#" onclick="location.reload(); return false;" class="btn-secondary">
+                        <i class="fas fa-home mr-2"></i>返回首页
+                    </a>
+                    <button class="btn-primary" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-upload mr-2"></i>上传Excel文件
+                    </button>
+                    <button class="btn-secondary" onclick="app.clearData()">
+                        <i class="fas fa-trash mr-2"></i>清空数据
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="container mx-auto px-6 py-8">
+        <!-- 数据预处理步骤和上传区域 - 左右布局，中等高度 -->
+        <div id="preprocessingArea" class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8 pt-8">
+            <!-- 数据预处理操作说明 -->
+            <div class="bg-gradient-to-r from-blue-50 via-sky-50 to-cyan-50 rounded-2xl shadow-xl p-8 border-2 border-blue-300 h-full flex flex-col">
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0">
+                        <div class="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full p-4 shadow-lg">
+                            <i class="fas fa-exclamation-triangle text-3xl text-white"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-cogs text-blue-600 mr-3"></i>
+                            数据预处理步骤
+                        </h2>
+                        <div class="space-y-4">
+                            <!-- Step 1 -->
+                            <div class="flex items-start space-x-3 bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full flex items-center justify-center text-white font-bold shadow-md">
+                                    1
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-gray-700 leading-relaxed">
+                                        <span class="font-semibold text-blue-600">如工作簿含答卷明细工作表，先删除</span>，只保留统计数据表
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 2 -->
+                            <div class="flex items-start space-x-3 bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full flex items-center justify-center text-white font-bold shadow-md">
+                                    2
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-gray-700 leading-relaxed mb-3">
+                                        用本技能的 <span class="font-semibold text-blue-600">scripts/preprocess.py</span> 在本地预处理统计表：拆分合并单元格并合并双表头，不需要 VBA 或外部文档。
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 3 -->
+                            <div class="flex items-start space-x-3 bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full flex items-center justify-center text-white font-bold shadow-md">
+                                    3
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-gray-700 leading-relaxed">
+                                        <span class="font-semibold text-blue-600">完成上述步骤后上传文件</span>，注意需要分析的列从第四列开始
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 文件上传区域 -->
+            <div id="uploadArea" class="relative overflow-hidden h-full">
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hidden">
+                <!-- 背景装饰 -->
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-50 via-sky-50 to-cyan-50 opacity-50"></div>
+                <div class="absolute top-0 left-0 w-48 h-48 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+                <div class="absolute bottom-0 right-0 w-48 h-48 bg-cyan-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style="animation-delay: 1s;"></div>
+                
+                <!-- 主内容 -->
+                <div class="relative bg-white rounded-3xl shadow-2xl p-12 border-4 border-dashed border-indigo-300 hover:border-indigo-500 transition-all duration-500 cursor-pointer transform hover:scale-[1.02] flex flex-col items-center justify-center h-full" onclick="document.getElementById('fileInput').click()">
+                    <div class="text-center">
+                        <!-- 图标动画容器 -->
+                        <div class="relative inline-block mb-6">
+                            <div class="absolute inset-0 bg-blue-400 rounded-full blur-2xl opacity-30 animate-pulse"></div>
+                            <div class="relative bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full p-8 shadow-xl transform hover:rotate-12 transition-transform duration-300">
+                                <i class="fas fa-cloud-upload-alt text-6xl text-white"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- 标题 -->
+                        <h3 class="text-3xl font-bold bg-gradient-to-r from-blue-600 via-sky-600 to-cyan-600 bg-clip-text text-transparent mb-4">
+                            点击上传或拖动文件上传
+                        </h3>
+                        
+                        <!-- 描述 -->
+                        <p class="text-base text-gray-600 mb-6 flex items-center justify-center space-x-2">
+                            <i class="fas fa-file-excel text-green-500"></i>
+                            <span>支持 <span class="font-semibold text-blue-600">.xlsx</span>, <span class="font-semibold text-blue-600">.xls</span> 格式</span>
+                        </p>
+                        
+                        <!-- 特性标签 -->
+                        <div class="flex flex-wrap justify-center gap-3 mb-8">
+                            <span class="px-4 py-2 bg-gradient-to-r from-blue-100 to-blue-200 text-blue-700 rounded-full text-sm font-semibold shadow-sm">
+                                <i class="fas fa-chart-line mr-1"></i>对比分析
+                            </span>
+                            <span class="px-4 py-2 bg-gradient-to-r from-cyan-100 to-cyan-200 text-cyan-700 rounded-full text-sm font-semibold shadow-sm">
+                                <i class="fas fa-palette mr-1"></i>可视化展示
+                            </span>
+                        </div>
+                        
+                        <!-- 上传按钮 -->
+                        <button class="group relative inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-blue-600 via-sky-600 to-cyan-600 text-white text-base font-bold rounded-2xl shadow-2xl hover:shadow-blue-500/50 transition-all duration-300 transform hover:scale-110 hover:-translate-y-1" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
+                            <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 via-sky-600 to-cyan-600 rounded-2xl blur opacity-75 group-hover:opacity-100 transition-opacity"></span>
+                            <span class="relative flex items-center">
+                                <i class="fas fa-folder-open mr-3 text-lg"></i>
+                                选择文件开始分析
+                            </span>
+                        </button>
+                        
+                        <!-- 提示信息 -->
+                        <p class="mt-6 text-sm text-gray-400 flex items-center justify-center space-x-2">
+                            <i class="fas fa-shield-alt text-green-500"></i>
+                            <span>您的数据安全可靠，仅在本地处理</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 使用提示 - 只在首页显示 -->
+        <div id="homePageNotice" class="text-center mb-8">
+            <div class="inline-block bg-gradient-to-r from-blue-500 via-sky-500 to-cyan-500 border-2 border-blue-400 rounded-xl px-6 py-4 shadow-lg">
+                <div class="flex items-center justify-center space-x-3">
+                    <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                    <p class="text-sm text-white">
+                        <span class="font-bold">数据仅在本地浏览器中处理</span>
+                        <span class="mx-2 text-blue-100">|</span>
+                        <span>生成的报告含输入统计数据，分享前请核实授权</span>
+                    </p>
+                    <i class="fas fa-user-circle text-white text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据概览卡片 - 只保留总行数和总列数 -->
+        <div id="statsCards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 max-w-4xl mx-auto">
+            <div class="stat-card bg-gradient-to-br from-blue-500 via-sky-500 to-cyan-500 transform hover:scale-105 transition-all duration-300 shadow-2xl">
+                <div class="flex items-center justify-between p-8">
+                    <div class="flex-1">
+                        <p class="text-white text-sm font-medium uppercase tracking-wider mb-2 opacity-90">数据总行数</p>
+                        <p id="totalRows" class="text-5xl font-bold text-white mb-2">0</p>
+                        <div class="flex items-center space-x-2 text-white text-xs opacity-75">
+                            <i class="fas fa-database"></i>
+                            <span>数据记录总数</span>
+                        </div>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-full p-6">
+                        <i class="fas fa-table text-5xl text-white"></i>
+                    </div>
+                </div>
+                <div class="bg-white bg-opacity-10 px-8 py-3">
+                    <div class="flex items-center justify-between text-white text-sm">
+                        <span class="opacity-90">数据完整性</span>
+                        <span class="font-bold">100%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card bg-gradient-to-br from-sky-500 via-blue-500 to-blue-600 transform hover:scale-105 transition-all duration-300 shadow-2xl">
+                <div class="flex items-center justify-between p-8">
+                    <div class="flex-1">
+                        <p class="text-white text-sm font-medium uppercase tracking-wider mb-2 opacity-90">数据总列数</p>
+                        <p id="totalCols" class="text-5xl font-bold text-white mb-2">0</p>
+                        <div class="flex items-center space-x-2 text-white text-xs opacity-75">
+                            <i class="fas fa-columns"></i>
+                            <span>数据字段总数</span>
+                        </div>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-full p-6">
+                        <i class="fas fa-columns text-5xl text-white"></i>
+                    </div>
+                </div>
+                <div class="bg-white bg-opacity-10 px-8 py-3">
+                    <div class="flex items-center justify-between text-white text-sm">
+                        <span class="opacity-90">字段覆盖率</span>
+                        <span class="font-bold">100%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 标签页导航 -->
+        <div id="tabsContainer" class="hidden mb-6">
+            <div class="bg-white rounded-lg shadow-md p-2">
+                <div class="flex space-x-2">
+                    <button class="tab-btn" data-tab="dataTable">
+                        <i class="fas fa-table mr-2"></i>数据预览
+                    </button>
+                    <button class="tab-btn active" data-tab="charts">
+                        <i class="fas fa-chart-bar mr-2"></i>可视化展示
+                    </button>
+                    <button class="tab-btn" data-tab="statistics">
+                        <i class="fas fa-lightbulb mr-2"></i>对比分析
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据预览标签页 -->
+        <div id="dataTable" class="tab-content hidden">
+            <!-- 搜索和导出工具栏 -->
+            <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+                    <div class="flex-1 max-w-md">
+                        <div class="relative">
+                            <input type="text" id="searchInput" 
+                                   placeholder="搜索数据..." 
+                                   class="w-full px-4 py-2 pl-10 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <button onclick="app.exportToExcel()" class="btn-primary">
+                        <i class="fas fa-file-excel mr-2"></i>导出Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- 表格容器 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+                <div id="tableContainer" class="overflow-x-auto">
+                    <p class="text-center text-gray-500 py-8">暂无数据</p>
+                </div>
+            </div>
+
+            <!-- 分页控件 -->
+            <div id="paginationContainer" class="flex justify-center items-center space-x-2">
+                <!-- 分页按钮将由JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 图表分析标签页 -->
+        <div id="charts" class="tab-content hidden">
+            <!-- 图表类型选择选项卡容器 -->
+            <div id="chartTypeTabsContainer"></div>
+            <!-- 列选择选项卡容器 -->
+            <div id="columnTabsContainer"></div>
+            <!-- 图表容器将由JavaScript动态生成 -->
+            <div id="chartsContent"></div>
+        </div>
+
+        <!-- 简要分析标签页 -->
+        <div id="statistics" class="tab-content hidden">
+            <!-- 搜索框容器 -->
+            <div id="analysisSearchContainer"></div>
+            
+            <!-- 智能分析摘要 -->
+            <div class="bg-gradient-to-r from-blue-500 via-sky-500 to-cyan-500 rounded-2xl shadow-2xl p-8 mb-6 text-white">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-brain text-4xl mr-4"></i>
+                    <div>
+                        <h2 class="text-2xl font-bold">智能数据分析</h2>
+                    </div>
+                </div>
+                <div id="intelligentSummary" class="bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm">
+                    <p class="text-sm">正在分析数据...</p>
+                </div>
+            </div>
+
+            <!-- 简要结论容器 -->
+            <div id="briefSummaryContainer"></div>
+
+            <!-- 问题详细分析 -->
+            <div id="questionAnalyses" class="space-y-6">
+                <p class="text-center text-gray-500 py-8">正在加载分析内容...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下载路径选择弹窗 -->
+    <div id="downloadPathModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 transform transition-all">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-download text-blue-600 mr-3"></i>
+                    下载图表
+                </h3>
+                <button onclick="app.closeDownloadModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-file-signature mr-2 text-blue-600"></i>文件名
+                </label>
+                <input type="text" id="downloadFileName" 
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                       placeholder="请输入文件名">
+                <p class="text-xs text-gray-500 mt-2">
+                    <i class="fas fa-info-circle mr-1"></i>文件将自动添加 .png 扩展名
+                </p>
+            </div>
+            
+            <div class="bg-gradient-to-r from-blue-50 to-sky-50 rounded-lg p-4 mb-6">
+                <p class="text-sm text-gray-700 mb-2">
+                    <i class="fas fa-image text-blue-600 mr-2"></i>
+                    <span class="font-semibold">保存方式：</span>图片将在新标签页打开
+                </p>
+                <p class="text-xs text-gray-500 mb-2">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-1"></i>
+                    提示：图片打开后，请在图片上右键点击"图片另存为"即可保存到您想要的位置
+                </p>
+                <p class="text-xs text-gray-400">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    您可以自由选择保存位置和文件名
+                </p>
+            </div>
+            
+            <div class="flex space-x-3">
+                <button onclick="app.confirmDownload()" 
+                        class="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-semibold py-3 rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-check mr-2"></i>确认下载
+                </button>
+                <button onclick="app.closeDownloadModal()" 
+                        class="flex-1 bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-300 transition-all duration-300">
+                    <i class="fas fa-times mr-2"></i>取消
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 选项合并弹窗 -->
+    <div id="optionMergeModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto transform transition-all">
+            <div class="sticky top-0 bg-gradient-to-r from-blue-500 to-sky-600 text-white p-6 rounded-t-2xl z-10">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-bold flex items-center mb-2">
+                            <i class="fas fa-layer-group mr-3"></i>
+                            选项合并
+                        </h3>
+                        <p id="optionMergeModalTitle" class="text-sm opacity-90"></p>
+                    </div>
+                    <button onclick="app.closeOptionMergeModal()" class="text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <!-- 已有的合并选项 -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-list-check text-purple-600 mr-2"></i>
+                            已合并的选项
+                        </h4>
+                        <button onclick="app.clearAllOptionMerges(parseInt(document.getElementById('optionMergeModal').dataset.questionOrder))" 
+                                class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-semibold rounded-lg hover:from-orange-600 hover:to-red-600 transition-all duration-300 transform hover:scale-105 shadow-md flex items-center space-x-2">
+                            <i class="fas fa-undo"></i>
+                            <span>复原全部</span>
+                        </button>
+                    </div>
+                    <div id="mergedOptionsList" class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-sm text-gray-500 text-center py-4">暂无合并选项</p>
+                    </div>
+                </div>
+                
+                <!-- 分隔线 -->
+                <div class="border-t-2 border-gray-200 my-6"></div>
+                
+                <!-- 创建新的合并选项 -->
+                <div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <i class="fas fa-plus-circle text-blue-600 mr-2"></i>
+                        创建新的合并选项
+                    </h4>
+                    
+                    <!-- 选择要合并的选项 -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-check-square text-blue-600 mr-2"></i>
+                            选择要合并的选项（至少选择2个）
+                        </label>
+                        <div id="optionCheckboxContainer" class="bg-gray-50 rounded-lg p-4 max-h-60 overflow-y-auto">
+                            <!-- 选项复选框将由JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 合并后的名称 -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-tag text-blue-600 mr-2"></i>
+                            合并后的选项名称
+                        </label>
+                        <input type="text" 
+                               id="mergedOptionName" 
+                               placeholder="例如：满意度、不满意度等"
+                               class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                    </div>
+                    
+                    <!-- 是否隐藏原选项 -->
+                    <div class="mb-6">
+                        <label class="flex items-center space-x-3 p-4 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors">
+                            <input type="checkbox" 
+                                   id="hideOriginalOptions" 
+                                   checked
+                                   class="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                            <div class="flex-1">
+                                <span class="text-sm font-semibold text-gray-800">隐藏原始选项</span>
+                                <p class="text-xs text-gray-600 mt-1">勾选后，图表中将只显示合并后的选项，不显示原始选项</p>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="flex space-x-3">
+                        <button onclick="app.confirmOptionMerge()" 
+                                class="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-semibold py-3 rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-check mr-2"></i>确认合并
+                        </button>
+                        <button onclick="app.closeOptionMergeModal()" 
+                                class="flex-1 bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-300 transition-all duration-300">
+                            <i class="fas fa-times mr-2"></i>取消
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rebase弹窗 -->
+    <div id="recalculateModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto transform transition-all">
+            <div class="sticky top-0 bg-gradient-to-r from-blue-500 to-cyan-600 text-white p-6 rounded-t-2xl z-10">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-bold flex items-center mb-2">
+                            <i class="fas fa-sync-alt mr-3"></i>
+                            Rebase
+                        </h3>
+                        <p id="recalculateModalTitle" class="text-sm opacity-90"></p>
+                    </div>
+                    <button onclick="app.closeRecalculateModal()" class="text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <!-- 说明 -->
+                <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 mb-6 border border-blue-200">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-info-circle text-blue-600 text-xl mt-1"></i>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-blue-800 mb-2">功能说明</h4>
+                            <p class="text-sm text-gray-700 mb-2">
+                                勾选您想要计算的选项，系统将只基于这些选项重新计算占比，使其总和为100%。
+                            </p>
+                            <p class="text-xs text-gray-600">
+                                <i class="fas fa-lightbulb mr-1"></i>
+                                提示：未勾选的选项将不会显示在图表中，已勾选选项的占比会按比例重新分配。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 选择要计算的选项 -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="block text-lg font-bold text-gray-800">
+                            <i class="fas fa-check-square text-blue-600 mr-2"></i>
+                            选择要计算的选项
+                        </label>
+                        <div class="flex space-x-2">
+                            <button onclick="app.selectAllRecalculateOptions()" 
+                                    class="px-3 py-1 bg-blue-100 text-blue-700 text-xs rounded hover:bg-blue-200 transition-colors">
+                                <i class="fas fa-check-double mr-1"></i>全选
+                            </button>
+                            <button onclick="app.deselectAllRecalculateOptions()" 
+                                    class="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded hover:bg-gray-200 transition-colors">
+                                <i class="fas fa-times mr-1"></i>清空
+                            </button>
+                        </div>
+                    </div>
+                    <div id="recalculateCheckboxContainer" class="bg-gray-50 rounded-lg p-4 max-h-80 overflow-y-auto">
+                        <!-- 选项复选框将由JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex space-x-3">
+                    <button onclick="app.confirmRecalculate()" 
+                            class="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-semibold py-3 rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-check mr-2"></i>确认 Rebase
+                    </button>
+                    <button onclick="app.resetRecalculate()" 
+                            class="flex-1 bg-orange-500 text-white font-semibold py-3 rounded-lg hover:bg-orange-600 transition-all duration-300">
+                        <i class="fas fa-undo mr-2"></i>恢复原始占比
+                    </button>
+                    <button onclick="app.closeRecalculateModal()" 
+                            class="flex-1 bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-300 transition-all duration-300">
+                        <i class="fas fa-times mr-2"></i>取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 打分题分析弹窗 -->
+    <div id="mergeChartModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto transform transition-all">
+            <div class="sticky top-0 bg-gradient-to-r from-blue-500 to-cyan-600 text-white p-6 rounded-t-2xl z-10">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-bold flex items-center mb-2">
+                            <i class="fas fa-chart-line mr-3"></i>
+                            打分题分析
+                        </h3>
+                        <p class="text-sm opacity-90">选择多个打分题，生成多列对比图表</p>
+                    </div>
+                    <button onclick="app.closeMergeChartModal()" class="text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <!-- 说明 -->
+                <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 mb-6 border border-blue-200">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-info-circle text-blue-600 text-xl mt-1"></i>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-blue-800 mb-2">功能说明</h4>
+                            <p class="text-sm text-gray-700 mb-2">
+                                勾选您想要合并的打分题，系统将把这些题目的分值数据合并生成一张对比图表。
+                            </p>
+                            <p class="text-xs text-gray-600">
+                                <i class="fas fa-lightbulb mr-1"></i>
+                                提示：每个题目将作为一个数据系列显示在图表中，方便对比不同题目的分值分布。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 自定义图表标题 -->
+                <div class="mb-6">
+                    <label class="block text-lg font-bold text-gray-800 mb-3">
+                        <i class="fas fa-heading text-blue-600 mr-2"></i>
+                        图表标题
+                    </label>
+                    <input 
+                        type="text" 
+                        id="mergeChartTitle" 
+                        placeholder="请输入图表标题（默认：打分题分值分布）" 
+                        value="打分题分值分布"
+                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                    >
+                    <p class="text-xs text-gray-500 mt-2">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        可自定义图表标题，留空则使用默认标题
+                    </p>
+                </div>
+                
+                <!-- 选择要合并的题目 -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="block text-lg font-bold text-gray-800">
+                            <i class="fas fa-check-square text-blue-600 mr-2"></i>
+                            选择要合并的题目（至少选择2个）
+                        </label>
+                        <div class="flex space-x-2">
+                            <button onclick="app.selectAllMergeQuestions()" 
+                                    class="px-3 py-1 bg-blue-100 text-blue-700 text-xs rounded hover:bg-blue-200 transition-colors">
+                                <i class="fas fa-check-double mr-1"></i>全选
+                            </button>
+                            <button onclick="app.deselectAllMergeQuestions()" 
+                                    class="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded hover:bg-gray-200 transition-colors">
+                                <i class="fas fa-times mr-1"></i>清空
+                            </button>
+                        </div>
+                    </div>
+                    <div id="mergeChartCheckboxContainer" class="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
+                        <!-- 题目复选框将由JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex space-x-3">
+                    <button onclick="app.confirmMergeChart()" 
+                            class="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-semibold py-3 rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-check mr-2"></i>生成打分题分析
+                    </button>
+                    <button onclick="app.closeMergeChartModal()" 
+                            class="flex-1 bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-300 transition-all duration-300">
+                        <i class="fas fa-times mr-2"></i>取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
+            <p class="text-gray-700 font-semibold">正在处理数据...</p>
+        </div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

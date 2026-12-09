@@ -1,0 +1,5 @@
+pandas>=1.5
+numpy>=1.21
+openpyxl>=3.0
+# 可选：仅在封面插入自定义 logo（stats --logo）时需要
+Pillow>=9.0
